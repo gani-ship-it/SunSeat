@@ -1,0 +1,72 @@
+@import "tailwindcss";
+@import "leaflet/dist/leaflet.css";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  :root {
+    --font-display: 'Space Grotesk', system-ui, -apple-system, sans-serif;
+    --font-sans: 'Instrument Sans', system-ui, -apple-system, sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+  }
+
+  html {
+    -webkit-tap-highlight-color: transparent;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    font-family: var(--font-sans);
+    background-color: #fff9fb;
+    color: #1f1221;
+    transition: background-color 0.2s ease, color 0.2s ease;
+    overscroll-behavior-y: contain;
+  }
+
+  .dark body {
+    background-color: #140b16;
+    color: #fdf2f8;
+  }
+
+  h1, h2, h3, h4, .font-display {
+    font-family: var(--font-display);
+  }
+
+  .font-mono-tech {
+    font-family: var(--font-mono);
+  }
+}
+
+.cartographic-grid {
+  background-image:
+    radial-gradient(circle at top right, rgba(236, 72, 153, 0.08), transparent 45%),
+    linear-gradient(to right, rgba(219, 39, 119, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(219, 39, 119, 0.045) 1px, transparent 1px);
+  background-size: 100% 100%, 34px 34px, 34px 34px;
+}
+
+.dark .cartographic-grid {
+  background-image:
+    radial-gradient(circle at top right, rgba(244, 114, 182, 0.1), transparent 45%),
+    linear-gradient(to right, rgba(244, 114, 182, 0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(244, 114, 182, 0.05) 1px, transparent 1px);
+  background-size: 100% 100%, 34px 34px, 34px 34px;
+}
+
+/* Hide scrollbars nicely on mobile horizontal swipe strips */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.leaflet-container {
+  font-family: var(--font-sans);
+  z-index: 1;
+}
+
+.dark .leaflet-tile-pane {
+  filter: brightness(0.84) contrast(1.06) saturate(0.88);
+}
