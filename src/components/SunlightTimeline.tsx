@@ -1,5 +1,6 @@
 import { Cloud, Compass, Moon, Sun } from 'lucide-react';
 import type { RouteSegmentSample, TimelineInterval } from '../types/journey';
+import { useLanguage } from '../context/LanguageContext';
 
 interface SunlightTimelineProps {
   intervals: TimelineInterval[];
@@ -35,6 +36,7 @@ export function SunlightTimeline({
   onChangeSampleIndex,
   timezoneOffsetMinutes,
 }: SunlightTimelineProps) {
+  const { t } = useLanguage();
   const activeSample = samples[activeSampleIndex] ?? samples[0];
   const isMultiDay =
     samples.length >= 2 &&
@@ -45,10 +47,10 @@ export function SunlightTimeline({
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
           <h3 className="font-display text-base font-bold text-slate-900 dark:text-white">
-            Sunlight Timeline & Sun-Path Scrubber
+            {t.timelineTitle}
           </h3>
           <p className="text-xs text-slate-500 dark:text-pink-200/70">
-            Slide to inspect sun angle at any point on your route.
+            {t.timelineSub}
           </p>
         </div>
 

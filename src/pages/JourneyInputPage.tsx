@@ -17,6 +17,7 @@ import { BUS_LAYOUTS } from '../engine/busLayouts';
 import { LocationAutocompleteInput } from '../components/LocationAutocompleteInput';
 import { LocationPickerMap } from '../components/LocationPickerMap';
 import { TimePicker12h } from '../components/TimePicker12h';
+import { useLanguage } from '../context/LanguageContext';
 import { serializeJourneyToSearchParams } from '../services/storage';
 import { haversineKm, parseLocalDateTimeToUtcMs } from '../engine/solarEngine';
 
@@ -30,6 +31,7 @@ function getTodayDateString(): string {
 
 export function JourneyInputPage() {
   const navigate = useNavigate();
+  const { t } = useLanguage();
 
   const [from, setFrom] = useState<GeoPoint | null>(null);
   const [viaStops, setViaStops] = useState<Array<GeoPoint | null>>([]);
@@ -149,18 +151,18 @@ export function JourneyInputPage() {
       <div className="mx-auto max-w-3xl px-5 sm:px-6">
         <div className="mb-5 space-y-2">
           <span className="font-mono-tech text-xs font-bold tracking-wider text-pink-600 uppercase dark:text-pink-400">
-            Journey Setup
+            {t.journeySetup}
           </span>
           <h1 className="font-display text-2xl font-bold text-slate-900 sm:text-3xl dark:text-white">
-            Where and when is your bus travelling?
+            {t.journeyHeading}
           </h1>
           <p className="text-xs text-slate-600 sm:text-sm dark:text-pink-200/75">
-            Select origin & destination using GPS, map pin, or English search.
+            {t.journeySub}
           </p>
 
           <div className="no-scrollbar flex items-center gap-2 overflow-x-auto pt-1 text-xs">
             <span className="shrink-0 font-medium text-slate-500 dark:text-pink-200/60">
-              Quick fill:
+              {t.quickFill}
             </span>
             <button
               type="button"
@@ -199,8 +201,8 @@ export function JourneyInputPage() {
           {/* Locations Section */}
           <div className="space-y-3.5">
             <LocationAutocompleteInput
-              label="Starting Location (From)"
-              placeholder="City, bus stand, or landmark..."
+              label={t.fromLabel}
+              placeholder={t.fromPlaceholder}
               value={from}
               onChange={(p) => {
                 setFrom(p);
@@ -218,7 +220,7 @@ export function JourneyInputPage() {
                 className="inline-flex min-h-[36px] items-center gap-1.5 rounded-full border border-pink-200 bg-pink-50/80 px-3.5 py-1 text-xs font-semibold text-pink-800 transition hover:bg-pink-100 active:scale-95 dark:border-pink-800 dark:bg-pink-950/60 dark:text-pink-200"
               >
                 <ArrowUpDown className="h-3.5 w-3.5" />
-                Swap From / To
+                {t.swapFromTo}
               </button>
 
               {viaStops.length < 3 && (
@@ -228,7 +230,7 @@ export function JourneyInputPage() {
                   className="inline-flex min-h-[36px] items-center gap-1 rounded-full border border-dashed border-pink-300 bg-white px-3.5 py-1 text-xs font-semibold text-pink-700 transition hover:border-pink-400 hover:bg-pink-50 active:scale-95 dark:border-pink-700 dark:bg-[#140B16] dark:text-pink-300"
                 >
                   <Plus className="h-3.5 w-3.5" />
-                  Add Via Stop ({viaStops.length}/3)
+                  {t.addViaStop} ({viaStops.length}/3)
                 </button>
               )}
             </div>
@@ -243,11 +245,11 @@ export function JourneyInputPage() {
                   onClick={() => removeViaStop(idx)}
                   className="absolute top-2.5 right-2.5 inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[11px] font-semibold text-rose-600 hover:bg-rose-50 dark:text-rose-400 dark:hover:bg-rose-950/50"
                 >
-                  <X className="h-3.5 w-3.5" /> Remove
+                  <X className="h-3.5 w-3.5" /> {t.remove}
                 </button>
                 <LocationAutocompleteInput
-                  label={`Via Stop ${idx + 1} (Bus Detour)`}
-                  placeholder="Intermediate town, highway stop, or bus stand..."
+                  label={`${t.viaStopLabel} ${idx + 1}`}
+                  placeholder={t.fromPlaceholder}
                   value={viaPt}
                   onChange={(p) => updateViaStop(idx, p)}
                   onOpenMapPicker={() => setMapPickerTarget({ viaIndex: idx })}
@@ -258,8 +260,8 @@ export function JourneyInputPage() {
             ))}
 
             <LocationAutocompleteInput
-              label="Destination Location (To)"
-              placeholder="Destination city or bus terminal..."
+              label={t.toLabel}
+              placeholder={t.toPlaceholder}
               value={to}
               onChange={(p) => {
                 setTo(p);
@@ -279,7 +281,7 @@ export function JourneyInputPage() {
               <div>
                 <label className="mb-1.5 flex items-center gap-1.5 text-xs font-bold tracking-wider text-pink-900/80 uppercase dark:text-pink-200">
                   <Calendar className="h-3.5 w-3.5 text-pink-600 dark:text-pink-400" />
-                  Departure Date
+                  {t.departureDate}
                 </label>
                 <input
                   type="date"
@@ -298,7 +300,7 @@ export function JourneyInputPage() {
               </div>
 
               <TimePicker12h
-                label="Departure Time"
+                label={t.departureTime}
                 value={departureTime}
                 onChange={(val) => {
                   setDepartureTime(val);
@@ -315,24 +317,24 @@ export function JourneyInputPage() {
                 className="flex min-h-[48px] w-full items-center justify-between rounded-2xl border border-dashed border-pink-300 bg-pink-50/40 px-4 py-2.5 text-left text-xs font-medium text-pink-900 transition hover:border-pink-400 hover:bg-pink-50 sm:text-sm dark:border-pink-800 dark:bg-[#140B16]/60 dark:text-pink-200"
               >
                 <span>
-                  Arrival Date & Time: <strong className="font-semibold">Auto-estimate from route</strong>
+                  {t.arrivalAutoLabel} <strong className="font-semibold">{t.autoEstimate}</strong>
                 </span>
                 <span className="shrink-0 rounded-xl bg-white px-2.5 py-1 text-xs font-semibold text-pink-600 shadow-2xs dark:bg-[#211224] dark:text-pink-300">
-                  Set Arrival
+                  {t.setArrival}
                 </span>
               </button>
             ) : (
               <div className="space-y-3 rounded-2xl border border-pink-200 bg-pink-50/40 p-3.5 dark:border-pink-800/60 dark:bg-[#140B16]/50">
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-bold tracking-wider text-pink-800 uppercase dark:text-pink-300">
-                    Expected Arrival (Multi-Day Supported)
+                    {t.expectedArrivalHeading}
                   </span>
                   <button
                     type="button"
                     onClick={clearCustomArrival}
                     className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-xs font-semibold text-pink-600 hover:bg-pink-100 dark:text-pink-400 dark:hover:bg-pink-950"
                   >
-                    <X className="h-3.5 w-3.5" /> Auto-estimate
+                    <X className="h-3.5 w-3.5" /> {t.autoEstimate}
                   </button>
                 </div>
 
@@ -340,7 +342,7 @@ export function JourneyInputPage() {
                   <div>
                     <label className="mb-1.5 flex items-center gap-1.5 text-xs font-bold tracking-wider text-pink-900/80 uppercase dark:text-pink-200">
                       <Calendar className="h-3.5 w-3.5 text-pink-600 dark:text-pink-400" />
-                      Arrival Date
+                      {t.arrivalDate}
                     </label>
                     <input
                       type="date"
@@ -355,7 +357,7 @@ export function JourneyInputPage() {
                   </div>
 
                   <TimePicker12h
-                    label="Arrival Time"
+                    label={t.arrivalTime}
                     value={expectedArrivalTime || '18:00'}
                     onChange={(val) => {
                       setExpectedArrivalTime(val);
@@ -374,11 +376,13 @@ export function JourneyInputPage() {
             <div>
               <label className="mb-2 flex items-center gap-1.5 text-xs font-bold tracking-wider text-pink-900/80 uppercase dark:text-pink-200">
                 <Bus className="h-3.5 w-3.5 text-pink-600 dark:text-pink-400" />
-                Bus Type
+                {t.busType}
               </label>
               <div className="grid gap-2.5 sm:grid-cols-2">
                 {Object.values(BUS_LAYOUTS).map((layout) => {
                   const active = busLayout === layout.id;
+                  const name = layout.id === 'normal-bus' ? t.normalBusName : t.sleeperBusName;
+                  const sub = layout.id === 'normal-bus' ? t.normalBusSub : t.sleeperBusSub;
                   return (
                     <button
                       key={layout.id}
@@ -391,10 +395,10 @@ export function JourneyInputPage() {
                       }`}
                     >
                       <div className="text-sm font-bold text-slate-900 dark:text-white">
-                        {layout.name}
+                        {name}
                       </div>
                       <div className="mt-0.5 text-xs text-slate-500 dark:text-pink-200/70">
-                        {layout.subtitle}
+                        {sub}
                       </div>
                     </button>
                   );
@@ -405,7 +409,7 @@ export function JourneyInputPage() {
             <div className="grid gap-3 sm:grid-cols-2">
               <div className="rounded-2xl border border-pink-100 p-3 dark:border-pink-900/50">
                 <span className="block text-xs font-bold text-pink-900/80 dark:text-pink-200">
-                  Comfort Goal
+                  {t.comfortGoal}
                 </span>
                 <div className="mt-2 grid grid-cols-2 gap-2">
                   <button
@@ -417,7 +421,7 @@ export function JourneyInputPage() {
                         : 'bg-pink-50 text-pink-900 dark:bg-pink-950/40 dark:text-pink-200'
                     }`}
                   >
-                    <Shield className="h-3.5 w-3.5" /> Most Shade
+                    <Shield className="h-3.5 w-3.5" /> {t.mostShade}
                   </button>
                   <button
                     type="button"
@@ -428,7 +432,7 @@ export function JourneyInputPage() {
                         : 'bg-pink-50 text-pink-900 dark:bg-pink-950/40 dark:text-pink-200'
                     }`}
                   >
-                    <Flame className="h-3.5 w-3.5" /> Want Warmth
+                    <Flame className="h-3.5 w-3.5" /> {t.wantWarmth}
                   </button>
                 </div>
               </div>
@@ -437,7 +441,7 @@ export function JourneyInputPage() {
                 <label className="flex min-h-[28px] cursor-pointer items-center justify-between gap-2">
                   <span className="flex items-center gap-1.5 font-medium text-slate-700 dark:text-pink-100">
                     <CloudSun className="h-4 w-4 text-amber-500" />
-                    Include live cloud cover forecast
+                    {t.includeWeather}
                   </span>
                   <input
                     type="checkbox"
@@ -449,7 +453,7 @@ export function JourneyInputPage() {
 
                 <label className="flex min-h-[28px] cursor-pointer items-center justify-between gap-2">
                   <span className="font-medium text-slate-700 dark:text-pink-100">
-                    Bus has heavy curtains / dark tint
+                    {t.heavyCurtains}
                   </span>
                   <input
                     type="checkbox"
@@ -473,7 +477,7 @@ export function JourneyInputPage() {
             type="submit"
             className="hidden min-h-[50px] w-full items-center justify-center gap-2 rounded-2xl bg-pink-600 px-6 py-3.5 text-sm font-semibold text-white shadow-lg shadow-pink-600/25 transition hover:bg-pink-500 sm:flex"
           >
-            <span>Analyze Sunlight & Recommend Seats</span>
+            <span>{t.analyzeBtnDesktop}</span>
             <ArrowRight className="h-4 w-4" />
           </button>
         </form>
@@ -486,7 +490,7 @@ export function JourneyInputPage() {
           form="sunseat-journey-form"
           className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-2xl bg-pink-600 px-5 py-3 text-sm font-semibold text-white shadow-lg shadow-pink-600/25 active:scale-[0.99]"
         >
-          <span>Analyze Sunlight & Seats</span>
+          <span>{t.analyzeBtnMobile}</span>
           <ArrowRight className="h-4 w-4" />
         </button>
       </div>

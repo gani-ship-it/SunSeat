@@ -29,6 +29,7 @@ import { RouteMap } from '../components/RouteMap';
 import { SunlightTimeline, formatTimeAtOffset } from '../components/SunlightTimeline';
 import { ShareCardModal } from '../components/ShareCardModal';
 import { format24hTo12h } from '../components/TimePicker12h';
+import { useLanguage } from '../context/LanguageContext';
 
 const Bus3DScene = React.lazy(() =>
   import('../components/Bus3DScene').then((m) => ({ default: m.Bus3DScene }))
@@ -53,6 +54,7 @@ function formatDuration(minutes: number): string {
 export function ResultsPage() {
   const location = useLocation();
   const navigate = useNavigate();
+  const { t } = useLanguage();
   const passedState = (location.state as LocationResultState | null) ?? null;
 
   const [data, setData] = useState<LocationResultState | null>(passedState);
@@ -230,10 +232,35 @@ export function ResultsPage() {
       : '';
 
   const winnerTitle = analysis.isNightJourney
-    ? 'Night Journey — Zero Direct Sun'
+    ? t.nightTitle
     : analysis.recommendedSide === 'neutral'
-      ? 'Balanced Exposure — Prefer Aisle'
-      : `Choose the ${analysis.recommendedSide === 'left' ? 'Left' : 'Right'} Side`;
+      ? t.balancedTitle
+      : analysis.recommendedSide === 'left'
+        ? t.chooseLeftTitle
+        : t.chooseRightTitle;
+
+  const localizedSummary = t.recommendationSummary({
+    isNight: analysis.isNightJourney,
+    recommendedSide: analysis.recommendedSide,
+    isWarmth: query.preference === 'warmth',
+    leftExp: analysis.leftOverallExposure,
+    rightExp: analysis.rightOverallExposure,
+  });
+
+  const localizedCheatSheet = t.cheatSheetSummary({
+    isNight: analysis.isNightJourney,
+    recommendedSide: analysis.recommendedSide,
+    isWarmth: query.preference === 'warmth',
+    maxRow: Math.max(4, layout.rows - 1),
+    topSeats: analysis.topRecommendedSeatIds,
+  });
+
+  const confidenceLabel =
+    analysis.confidence === 'high'
+      ? t.confidenceHigh
+      : analysis.confidence === 'medium'
+        ? t.confidenceMedium
+        : t.confidenceLow;
 
   return (
     <div className="cartographic-grid min-h-[100dvh] pb-16">
@@ -246,7 +273,7 @@ export function ResultsPage() {
               className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-pink-200 bg-white px-3 py-2 text-xs font-semibold text-pink-900 hover:bg-pink-50 dark:border-pink-800/70 dark:bg-[#211224] dark:text-pink-100 dark:hover:bg-pink-950"
             >
               <ArrowLeft className="h-3.5 w-3.5" />
-              Edit
+              {t.edit}
             </Link>
             <div className="min-w-0">
               <h1 className="font-display truncate text-lg font-bold text-slate-900 sm:text-2xl dark:text-white">
@@ -269,7 +296,7 @@ export function ResultsPage() {
             className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl bg-pink-600 px-3.5 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-pink-500 active:scale-[0.98]"
           >
             <Share2 className="h-4 w-4" />
-            <span>Share Seat Pick</span>
+            <span>{t.shareSeatPick}</span>
           </button>
         </div>
 
@@ -285,7 +312,7 @@ export function ResultsPage() {
                     <Sun className="h-3.5 w-3.5" />
                   )}
                   <span>
-                    {query.preference === 'warmth' ? 'Warmth Mode' : 'Shade Recommendation'}
+                    {query.preference === 'warmth' ? t.warmthModeBadge : t.shadeRecBadge}
                   </span>
                 </div>
                 <h2 className="font-display mt-2 text-2xl font-bold text-slate-900 sm:text-3xl dark:text-white">
@@ -302,12 +329,12 @@ export function ResultsPage() {
                       : 'bg-pink-100 text-pink-800 dark:bg-pink-950 dark:text-pink-200'
                 }`}
               >
-                {analysis.confidence} Confidence
+                {confidenceLabel}
               </span>
             </div>
 
             <p className="mt-2.5 text-sm leading-relaxed text-slate-600 dark:text-pink-100/85">
-              {analysis.explanation}
+              {localizedSummary}
             </p>
 
             {/* Left vs Right Exposure Bars */}
@@ -320,7 +347,7 @@ export function ResultsPage() {
                 }`}
               >
                 <div className="flex items-center justify-between text-xs font-semibold">
-                  <span className="text-slate-700 dark:text-pink-100">Left Side Exposure</span>
+                  <span className="text-slate-700 dark:text-pink-100">{t.leftSideExposure}</span>
                   <span className="font-mono-tech text-sm font-bold text-slate-900 dark:text-white">
                     {analysis.leftOverallExposure}%
                   </span>
@@ -333,7 +360,7 @@ export function ResultsPage() {
                 </div>
                 {analysis.hasWeatherAdjustment && (
                   <p className="mt-1.5 text-[11px] text-slate-500 dark:text-pink-200/60">
-                    Clear-sky solar geometry: {analysis.leftRawExposure}%
+                    {t.clearSkyLabel} {analysis.leftRawExposure}%
                   </p>
                 )}
               </div>
@@ -346,7 +373,7 @@ export function ResultsPage() {
                 }`}
               >
                 <div className="flex items-center justify-between text-xs font-semibold">
-                  <span className="text-slate-700 dark:text-pink-100">Right Side Exposure</span>
+                  <span className="text-slate-700 dark:text-pink-100">{t.rightSideExposure}</span>
                   <span className="font-mono-tech text-sm font-bold text-slate-900 dark:text-white">
                     {analysis.rightOverallExposure}%
                   </span>
@@ -359,7 +386,7 @@ export function ResultsPage() {
                 </div>
                 {analysis.hasWeatherAdjustment && (
                   <p className="mt-1.5 text-[11px] text-slate-500 dark:text-pink-200/60">
-                    Clear-sky solar geometry: {analysis.rightRawExposure}%
+                    {t.clearSkyLabel} {analysis.rightRawExposure}%
                   </p>
                 )}
               </div>
@@ -369,10 +396,11 @@ export function ResultsPage() {
             <div className="mt-4 flex flex-col gap-1 rounded-2xl border border-pink-200 bg-pink-50/80 px-4 py-3 text-xs dark:border-pink-800/60 dark:bg-pink-950/45">
               <div className="flex items-center gap-2 font-bold text-pink-900 dark:text-pink-100">
                 <Ticket className="h-4 w-4 shrink-0 text-pink-600 dark:text-pink-400" />
-                <span>{analysis.bookingCheatSheet}</span>
+                <span>{localizedCheatSheet}</span>
               </div>
               <span className="text-[11px] text-pink-800/80 dark:text-pink-200/75">
-                {analysis.confidenceReason} · Timezone: {analysis.timezoneLabel} · {layout.name}
+                {analysis.timezoneLabel} ·{' '}
+                {layout.id === 'normal-bus' ? t.normalBusName : t.sleeperBusName}
               </span>
             </div>
 
@@ -439,20 +467,20 @@ export function ResultsPage() {
                 <div className="flex items-start justify-between">
                   <div>
                     <span className="text-[11px] font-bold tracking-wider text-pink-700 uppercase dark:text-pink-300">
-                      Seat Inspector
+                      {t.seatInspector}
                     </span>
                     <h3 className="font-display mt-0.5 text-2xl font-bold text-slate-900 dark:text-white">
-                      Seat {selectedSeat.seat.id}
+                      {selectedSeat.seat.id}
                     </h3>
                     <p className="text-xs capitalize text-slate-500 dark:text-pink-200/70">
                       {selectedSeat.seat.deck ? `${selectedSeat.seat.deck} Deck · ` : ''}
                       {selectedSeat.seat.isSleeper ? 'Bay' : 'Row'} {selectedSeat.seat.row} ·{' '}
-                      {selectedSeat.seat.side} Side · {selectedSeat.seat.role}
+                      {t.sideName(selectedSeat.seat.side)} · {selectedSeat.seat.role}
                     </p>
                   </div>
                   <div className="rounded-2xl bg-pink-50 px-3 py-2 text-center dark:bg-pink-950/60">
                     <span className="block text-[10px] font-semibold text-pink-700 uppercase dark:text-pink-300">
-                      Comfort
+                      {t.comfortLabel}
                     </span>
                     <span className="font-mono-tech text-lg font-bold text-pink-600 dark:text-pink-300">
                       {selectedSeat.comfortScore}
@@ -462,25 +490,25 @@ export function ResultsPage() {
 
                 <div className="grid grid-cols-2 gap-2 text-xs">
                   <div className="rounded-2xl bg-pink-50/60 p-3 dark:bg-[#140B16]/60">
-                    <span className="block text-slate-500 dark:text-pink-200/70">Avg Sun</span>
+                    <span className="block text-slate-500 dark:text-pink-200/70">{t.avgSun}</span>
                     <span className="font-mono-tech mt-0.5 block text-base font-bold text-slate-900 dark:text-white">
                       {selectedSeat.adjustedExposureScore}%
                     </span>
                   </div>
                   <div className="rounded-2xl bg-pink-50/60 p-3 dark:bg-[#140B16]/60">
-                    <span className="block text-slate-500 dark:text-pink-200/70">Peak Glare</span>
+                    <span className="block text-slate-500 dark:text-pink-200/70">{t.peakGlare}</span>
                     <span className="font-mono-tech mt-0.5 block text-base font-bold text-slate-900 dark:text-white">
                       {selectedSeat.peakExposurePct}%
                     </span>
                   </div>
                   <div className="rounded-2xl bg-pink-50/60 p-3 dark:bg-[#140B16]/60">
-                    <span className="block text-slate-500 dark:text-pink-200/70">Direct Sun</span>
+                    <span className="block text-slate-500 dark:text-pink-200/70">{t.directSun}</span>
                     <span className="font-mono-tech mt-0.5 block text-base font-bold text-slate-900 dark:text-white">
                       ~{selectedSeat.directSunMinutes} min
                     </span>
                   </div>
                   <div className="rounded-2xl bg-pink-50/60 p-3 dark:bg-[#140B16]/60">
-                    <span className="block text-slate-500 dark:text-pink-200/70">Clear-Sky</span>
+                    <span className="block text-slate-500 dark:text-pink-200/70">{t.clearSky}</span>
                     <span className="font-mono-tech mt-0.5 block text-base font-bold text-slate-900 dark:text-white">
                       {selectedSeat.rawExposureScore}%
                     </span>
@@ -521,7 +549,7 @@ export function ResultsPage() {
                 <div>
                   <span className="mb-2 flex items-center gap-1 text-xs font-semibold text-slate-700 dark:text-pink-100">
                     <ShieldCheck className="h-3.5 w-3.5 text-emerald-500" />
-                    Top Recommended Seats
+                    {t.topRecSeats}
                   </span>
                   <div className="flex flex-wrap gap-1.5">
                     {analysis.topRecommendedSeatIds.map((id) => (
@@ -569,10 +597,7 @@ export function ResultsPage() {
         <footer className="flex items-start gap-2.5 rounded-2xl border border-pink-200/80 bg-white/85 p-4 text-xs leading-relaxed text-slate-600 dark:border-pink-900/50 dark:bg-[#211224]/80 dark:text-pink-200/75">
           <Info className="mt-0.5 h-4 w-4 shrink-0 text-pink-600 dark:text-pink-400" />
           <p>
-            <strong>Accuracy Note:</strong> SunSeat predictions are astronomical and route-based
-            estimates. Actual cabin sunlight depends on real-time bus speed, intermediate highway
-            stops, operator seating variations, window tint/curtains, roadside shade, and local
-            cloud cover.
+            <strong>{t.accuracyNoteTitle}</strong> {t.accuracyNoteBody}
           </p>
         </footer>
       </div>

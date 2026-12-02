@@ -1,6 +1,7 @@
 import { Check, Clock, Moon, Sparkles } from 'lucide-react';
 import type { DepartureOptimizationResult, DepartureSlotOption } from '../types/journey';
 import { format24hTo12h } from './TimePicker12h';
+import { useLanguage } from '../context/LanguageContext';
 
 interface DepartureOptimizerProps {
   optimization: DepartureOptimizationResult;
@@ -19,6 +20,7 @@ export function DepartureOptimizer({
   baseDepartureDate,
   onSelectSlot,
 }: DepartureOptimizerProps) {
+  const { t } = useLanguage();
   return (
     <section className="space-y-4 rounded-3xl border border-pink-200/80 bg-white p-4 shadow-sm sm:p-5 dark:border-pink-900/50 dark:bg-[#211224]">
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -26,11 +28,11 @@ export function DepartureOptimizer({
           <div className="flex items-center gap-2">
             <Clock className="h-4 w-4 text-pink-600 dark:text-pink-400" />
             <h3 className="font-display text-base font-bold text-slate-900 dark:text-white">
-              Departure Time Optimizer
+              {t.optimizerTitle}
             </h3>
           </div>
           <p className="mt-0.5 text-xs text-slate-500 dark:text-pink-200/70">
-            Compare ±2 hour departure times—tap any slot to switch instantly.
+            {t.optimizerSub}
           </p>
         </div>
 

@@ -4,6 +4,7 @@ import { AlertTriangle, CheckCircle2, Loader2, Sun } from 'lucide-react';
 import { deserializeJourneyFromSearchParams, saveRecentJourney } from '../services/storage';
 import { fetchDrivingRoute, fetchHourlyCloudCover } from '../services/geoService';
 import { analyzeJourney } from '../engine/solarEngine';
+import { useLanguage } from '../context/LanguageContext';
 
 type StageStatus = 'pending' | 'active' | 'done';
 
@@ -17,30 +18,31 @@ interface StageItem {
 export function ProcessingPage() {
   const location = useLocation();
   const navigate = useNavigate();
+  const { t } = useLanguage();
   const [error, setError] = useState<string | null>(null);
   const [stages, setStages] = useState<StageItem[]>([
     {
       id: 'route',
-      label: 'Finding your route',
-      detail: 'Retrieving highway geometry and road distance',
+      label: t.stageRoute,
+      detail: t.stageRouteSub,
       status: 'active',
     },
     {
       id: 'sun',
-      label: "Analyzing the sun's position",
-      detail: 'Computing solar azimuth, elevation, and local timezone',
+      label: t.stageSun,
+      detail: t.stageSunSub,
       status: 'pending',
     },
     {
       id: 'exposure',
-      label: 'Calculating left and right sunlight exposure',
-      detail: 'Evaluating each segment bearing against window incidence',
+      label: t.stageExposure,
+      detail: t.stageExposureSub,
       status: 'pending',
     },
     {
       id: 'seats',
-      label: 'Generating seat recommendations & 3D cabin',
-      detail: 'Scoring window, aisle, and front-row comfort',
+      label: t.stageSeats,
+      detail: t.stageSeatsSub,
       status: 'pending',
     },
   ]);
@@ -151,10 +153,10 @@ export function ProcessingPage() {
               </div>
               <div>
                 <h1 className="font-display text-xl font-bold text-slate-900 dark:text-white">
-                  Analyzing Your Journey
+                  {t.analyzingTitle}
                 </h1>
                 <p className="text-xs text-slate-500 dark:text-pink-200/70">
-                  Running real route & astronomical calculations...
+                  {t.analyzingSub}
                 </p>
               </div>
             </div>

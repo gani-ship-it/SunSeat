@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { MapPin, ShieldCheck, Sparkles, Timer } from 'lucide-react';
+import { useLanguage } from '../context/LanguageContext';
 
 interface StepCardData {
   step: string;
@@ -10,45 +11,6 @@ interface StepCardData {
   Icon: typeof MapPin;
   visualType: 'route' | 'clock' | 'physics' | 'seat';
 }
-
-const STEPS: StepCardData[] = [
-  {
-    step: '01',
-    title: 'Real Road Geometry',
-    caption: 'Splits your highway route into true directional segments.',
-    iconBg: 'bg-pink-500/12',
-    iconColor: 'text-pink-600 dark:text-pink-400',
-    Icon: MapPin,
-    visualType: 'route',
-  },
-  {
-    step: '02',
-    title: 'Moving Solar Clock',
-    caption: 'Tracks sun azimuth every few minutes in local IST time.',
-    iconBg: 'bg-amber-500/15',
-    iconColor: 'text-amber-600 dark:text-amber-400',
-    Icon: Timer,
-    visualType: 'clock',
-  },
-  {
-    step: '03',
-    title: 'Window & Roof Physics',
-    caption: 'Models low-angle aisle penetration vs. midday roof shade.',
-    iconBg: 'bg-rose-500/12',
-    iconColor: 'text-rose-600 dark:text-rose-400',
-    Icon: Sparkles,
-    visualType: 'physics',
-  },
-  {
-    step: '04',
-    title: 'Seat Pick & Share',
-    caption: 'Explore the 3D coach and share your pick in one tap.',
-    iconBg: 'bg-emerald-500/12',
-    iconColor: 'text-emerald-600 dark:text-emerald-400',
-    Icon: ShieldCheck,
-    visualType: 'seat',
-  },
-];
 
 function StepMicroVisual({ type, visible }: { type: StepCardData['visualType']; visible: boolean }) {
   if (type === 'route') {
@@ -256,6 +218,46 @@ function AnimatedStepCard({ item, index }: { item: StepCardData; index: number }
 }
 
 export function HowItWorksAnimated() {
+  const { t } = useLanguage();
+  const steps: StepCardData[] = [
+    {
+      step: '01',
+      title: t.step1Title,
+      caption: t.step1Cap,
+      iconBg: 'bg-pink-500/12',
+      iconColor: 'text-pink-600 dark:text-pink-400',
+      Icon: MapPin,
+      visualType: 'route',
+    },
+    {
+      step: '02',
+      title: t.step2Title,
+      caption: t.step2Cap,
+      iconBg: 'bg-amber-500/15',
+      iconColor: 'text-amber-600 dark:text-amber-400',
+      Icon: Timer,
+      visualType: 'clock',
+    },
+    {
+      step: '03',
+      title: t.step3Title,
+      caption: t.step3Cap,
+      iconBg: 'bg-rose-500/12',
+      iconColor: 'text-rose-600 dark:text-rose-400',
+      Icon: Sparkles,
+      visualType: 'physics',
+    },
+    {
+      step: '04',
+      title: t.step4Title,
+      caption: t.step4Cap,
+      iconBg: 'bg-emerald-500/12',
+      iconColor: 'text-emerald-600 dark:text-emerald-400',
+      Icon: ShieldCheck,
+      visualType: 'seat',
+    },
+  ];
+
   return (
     <section
       id="how-it-works"
@@ -265,16 +267,16 @@ export function HowItWorksAnimated() {
         <div className="mb-8 flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
           <div>
             <h2 className="font-display text-2xl font-bold text-slate-900 sm:text-3xl dark:text-white">
-              How SunSeat works
+              {t.howSunSeatWorks}
             </h2>
             <p className="mt-1.5 text-sm text-slate-600 dark:text-pink-200/75">
-              Four visual steps from highway curve to shaded seat.
+              {t.howSunSeatSub}
             </p>
           </div>
         </div>
 
         <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-          {STEPS.map((item, idx) => (
+          {steps.map((item, idx) => (
             <AnimatedStepCard key={item.step} item={item} index={idx} />
           ))}
         </div>

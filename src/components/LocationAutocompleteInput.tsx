@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Loader2, LocateFixed, Map as MapIcon, MapPin, Search, X } from 'lucide-react';
 import type { GeoPoint } from '../types/journey';
 import { reverseGeocode, searchLocations } from '../services/geoService';
+import { useLanguage } from '../context/LanguageContext';
 
 interface LocationAutocompleteInputProps {
   label: string;
@@ -22,6 +23,7 @@ export function LocationAutocompleteInput({
   allowCurrentLocation = false,
   accentColor = 'pink',
 }: LocationAutocompleteInputProps) {
+  const { t } = useLanguage();
   const [query, setQuery] = useState(value?.label ?? '');
   const [suggestions, setSuggestions] = useState<GeoPoint[]>([]);
   const [open, setOpen] = useState(false);
@@ -128,7 +130,7 @@ export function LocationAutocompleteInput({
               ) : (
                 <LocateFixed className="h-3.5 w-3.5" />
               )}
-              <span>Use GPS</span>
+              <span>{t.useGps}</span>
             </button>
           )}
           <button
@@ -137,7 +139,7 @@ export function LocationAutocompleteInput({
             className="inline-flex min-h-[36px] items-center gap-1.5 rounded-xl border border-pink-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-pink-50 active:scale-[0.98] dark:border-pink-800/70 dark:bg-[#211224] dark:text-pink-100 dark:hover:bg-pink-950"
           >
             <MapIcon className="h-3.5 w-3.5 text-pink-600 dark:text-pink-400" />
-            <span>Map Pin</span>
+            <span>{t.mapPin}</span>
           </button>
         </div>
       </div>

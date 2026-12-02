@@ -1,10 +1,12 @@
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { Bus } from 'lucide-react';
+import { useLanguage } from '../context/LanguageContext';
 
 export function Footer() {
   const year = new Date().getFullYear();
   const { pathname } = useLocation();
   const navigate = useNavigate();
+  const { t } = useLanguage();
   const isPlanPage = pathname === '/plan';
 
   const handleHowItWorks = () => {
@@ -34,24 +36,24 @@ export function Footer() {
 
           <nav className="flex flex-wrap items-center gap-5 text-xs font-semibold text-slate-600 dark:text-pink-200/80">
             <Link to="/" className="transition hover:text-pink-600 dark:hover:text-pink-300">
-              Home
+              {t.home}
             </Link>
             <Link to="/plan" className="transition hover:text-pink-600 dark:hover:text-pink-300">
-              Plan Trip
+              {t.planTrip}
             </Link>
             <button
               type="button"
               onClick={handleHowItWorks}
               className="transition hover:text-pink-600 dark:hover:text-pink-300"
             >
-              How It Works
+              {t.howItWorks}
             </button>
           </nav>
         </div>
 
         <div className="mt-4 flex flex-col gap-1 border-t border-pink-100 pt-4 text-[11px] text-slate-500 sm:flex-row sm:items-center sm:justify-between dark:border-pink-900/40 dark:text-pink-200/60">
           <span>© {year} SunSeat · SunCalc & OpenStreetMap</span>
-          <span>Solar estimates vary by curtains, tint & weather.</span>
+          <span>{t.footerEstimateNote}</span>
         </div>
       </div>
     </footer>
